@@ -213,8 +213,11 @@ public class BaseActivity extends Activity {
             return;
         }
         try {
-            if (data.getIntExtra(RESULT_MESSAGE, RESULT_CODE_CANCEL) == RESULT_CODE_CANCEL) {
+            int result = data.getIntExtra(RESULT_MESSAGE, RESULT_CODE_CANCEL);
+            if (result == RESULT_CODE_CANCEL) {
                 SecurityUtil.safeFinishActivity(this);
+            } else if (result == RESULT_CODE_INSTALL) {
+                isRemindInstall = false;
             }
         } catch (BadParcelableException exception) {
             LogUtil.error(TAG, "BadParcelableException");
@@ -243,8 +246,15 @@ public class BaseActivity extends Activity {
         if (catchException instanceof ARUnavailableServiceNotInstalledException
             || (catchException instanceof ARUnavailableServiceApkTooOldException)) {
             LogUtil.debug(TAG, "Update AR Engine service.");
-            errorMessage = "Update AR Engine service.";
-            startUpdateActivityForResult();
+            if (AREnginesApk.isAREngineApkReady(this)) {
+                errorMessage = "This feature is not supported by the installed AR Engine version.";
+            } else {
+                errorMessage = "Update AR Engine service.";
+                if (!isRemindInstall) {
+                    startUpdateActivityForResult();
+                    isRemindInstall = true;
+                }
+            }
             return;
         }
 
@@ -268,22 +278,18 @@ public class BaseActivity extends Activity {
 
     /**
      * Check whether HUAWEI AR Engine server (com.huawei.arengine.service) is installed on the current device.
-     * If not, redirect the user to HUAWEI AppGallery for installation.
+     * The session configuration is allowed to perform the definitive capability check, so an already-installed
+     * engine is not automatically treated as an unavailable engine.
      *
      * @return true:AR Engine ready.
      */
     protected boolean arEngineAbilityCheck() {
         boolean isInstallArEngineApk = AREnginesApk.isAREngineApkReady(this);
-        if (!isInstallArEngineApk && isRemindInstall) {
-            Toast.makeText(this, "Please agree to install.", Toast.LENGTH_LONG).show();
-            SecurityUtil.safeFinishActivity(this);
-        }
         LogUtil.debug(TAG, "Is Install AR Engine Apk: " + isInstallArEngineApk);
         if (!isInstallArEngineApk) {
-            startActivity(new Intent(this, com.huawei.arengine.demos.common.ConnectAppMarketActivity.class));
-            isRemindInstall = true;
+            LogUtil.warn(TAG, "AR Engine is not reported as ready; session configuration will verify it.");
         }
-        return AREnginesApk.isAREngineApkReady(this);
+        return true;
     }
 
     /**

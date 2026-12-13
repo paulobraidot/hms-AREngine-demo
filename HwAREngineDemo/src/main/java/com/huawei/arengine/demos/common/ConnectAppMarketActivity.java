@@ -18,13 +18,12 @@ package com.huawei.arengine.demos.common;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
-import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import com.huawei.arengine.demos.R;
-import com.huawei.hiar.exceptions.ARFatalException;
+import com.huawei.hiar.AREnginesApk;
 
 /**
  * This activity is used to redirect the user to AppGallery and install the AR Engine server.
@@ -35,14 +34,6 @@ import com.huawei.hiar.exceptions.ARFatalException;
  */
 public class ConnectAppMarketActivity extends Activity {
     private static final String TAG = ConnectAppMarketActivity.class.getSimpleName();
-
-    private static final String ACTION_HUAWEI_DOWNLOAD_QUIK = "com.huawei.appmarket.intent.action.AppDetail";
-
-    private static final String HUAWEI_MARTKET_NAME = "com.huawei.appmarket";
-
-    private static final String PACKAGE_NAME_KEY = "APP_PACKAGENAME";
-
-    private static final String PACKAGENAME_ARSERVICE = "com.huawei.arengine.service";
 
     private static final int UPDATE_SERVER_REQUEST_CODE = 101;
 
@@ -56,12 +47,18 @@ public class ConnectAppMarketActivity extends Activity {
 
     private AlertDialog.Builder dialog;
 
-    private Intent mIntent = null;
+    private AlertDialog mDialog = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         LogUtil.debug(TAG, "onCreate start start");
         super.onCreate(savedInstanceState);
+        if (AREnginesApk.isAREngineApkReady(this)) {
+            setResult(UPDATE_SERVER_RESULT_CODE,
+                getIntent().putExtra(RESULT_MESSAGE, RESULT_CODE_INSTALL));
+            SecurityUtil.safeFinishActivity(this);
+            return;
+        }
         setContentView(R.layout.activity_connection_app_market);
         showSuggestiveDialog();
         LogUtil.debug(TAG, "onCreate start end");
@@ -70,15 +67,17 @@ public class ConnectAppMarketActivity extends Activity {
     @Override
     protected void onResume() {
         LogUtil.debug(TAG, "onResume start");
-        if (dialog != null) {
-            LogUtil.debug(TAG, "show dialog.");
-            dialog.show();
-        }
-        if (mIntent != null) {
-            setResult(UPDATE_SERVER_RESULT_CODE, getIntent().putExtra(RESULT_MESSAGE, RESULT_CODE_INSTALL));
-            SecurityUtil.safeFinishActivity(ConnectAppMarketActivity.this);
-        }
         super.onResume();
+        if (AREnginesApk.isAREngineApkReady(this)) {
+            setResult(UPDATE_SERVER_RESULT_CODE,
+                getIntent().putExtra(RESULT_MESSAGE, RESULT_CODE_INSTALL));
+            SecurityUtil.safeFinishActivity(ConnectAppMarketActivity.this);
+            return;
+        }
+        if (mDialog == null || !mDialog.isShowing()) {
+            LogUtil.debug(TAG, "show dialog.");
+            mDialog = dialog.show();
+        }
         LogUtil.debug(TAG, "onResume end");
     }
 
@@ -101,12 +100,12 @@ public class ConnectAppMarketActivity extends Activity {
         dialog.setPositiveButton(R.string.arengine_install, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int index) {
-                try {
-                    LogUtil.debug(TAG, "arengine_install onClick.");
-                    downLoadArServiceApp();
-                } catch (ActivityNotFoundException exception) {
-                    throw new ARFatalException("Failed to launch ARInstallActivity");
-                }
+                LogUtil.debug(TAG, "AR Engine installation is not available through AppGallery.");
+                Toast.makeText(ConnectAppMarketActivity.this,
+                    "AR Engine cannot be updated from this demo.", Toast.LENGTH_LONG).show();
+                setResult(UPDATE_SERVER_RESULT_CODE,
+                    getIntent().putExtra(RESULT_MESSAGE, RESULT_CODE_CANCEL));
+                finish();
             }
         });
         dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
@@ -117,18 +116,4 @@ public class ConnectAppMarketActivity extends Activity {
         });
     }
 
-    private void downLoadArServiceApp() {
-        try {
-            mIntent = new Intent(ACTION_HUAWEI_DOWNLOAD_QUIK);
-            mIntent.putExtra(PACKAGE_NAME_KEY, PACKAGENAME_ARSERVICE);
-            mIntent.setPackage(HUAWEI_MARTKET_NAME);
-            mIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(mIntent);
-            LogUtil.debug(TAG, "turn to app market");
-        } catch (SecurityException e) {
-            LogUtil.warn(TAG, "the target app has no permission of media");
-        } catch (ActivityNotFoundException e) {
-            LogUtil.warn(TAG, "the target activity is not found: " + e.getMessage());
-        }
-    }
 }
