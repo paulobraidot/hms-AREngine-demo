@@ -121,6 +121,10 @@ public class ChooseActivity extends Activity {
                 startActivity(new Intent(this,
                     com.huawei.arengine.demos.java.worldbody.WorldBodyActivity.class));
                 break;
+            case R.id.btn_arpose:
+                startActivity(new Intent(this,
+                    com.huawei.arengine.demos.java.arpose.ARPose.class));
+                break;
             default:
                 cloudClickEvent(view);
                 break;

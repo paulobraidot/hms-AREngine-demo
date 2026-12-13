@@ -97,6 +97,13 @@
             android:launchMode="singleTop"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
         <activity
+            android:name="com.huawei.arengine.demos.java.arpose.ARPose"
+            android:configChanges="orientation|screenSize"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+        <activity
             android:name="com.huawei.arengine.demos.java.cloudaugmentedobject.CloudAugmentedObjectActivity"
             android:configChanges="orientation|screenSize"
             android:screenOrientation="portrait"

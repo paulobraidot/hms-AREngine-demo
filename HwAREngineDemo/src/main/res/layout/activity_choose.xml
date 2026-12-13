@@ -141,6 +141,20 @@
                 android:textColor="@color/white" />
 
             <Button
+                android:id="@+id/btn_arpose"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginLeft="20dp"
+                android:layout_marginRight="20dp"
+                android:layout_marginBottom="20dp"
+                android:textAllCaps="false"
+                android:background="@drawable/selector_reset"
+                android:gravity="center"
+                android:onClick="onClick"
+                android:text="ARPose"
+                android:textColor="@color/white" />
+
+            <Button
                 android:id="@+id/btn_cloud_3DObject"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
