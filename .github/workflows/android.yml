@@ -1,30 +1,41 @@
 name: Android CI
 
 on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v4
-    
-      - name: Set up JDK 17
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
-    
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+          distribution: temurin
+          java-version: '11'
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
-    
-      - name: Upload APK
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.4'
+
+      - name: Build debug APKs
+        run: gradle assembleDebug
+
+      - name: Upload debug APKs
         uses: actions/upload-artifact@v4
         with:
-          name: hms-AREngine-demo
-          path: app/build/outputs/apk/material/debug/*.apk
+          name: android-debug-apks
+          path: |
+            HwAREngineDemo/build/outputs/apk/debug/*.apk
+            SampleCodeKotlin/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
